@@ -128,6 +128,52 @@ class GameController extends Controller
         return view('games.show', compact('game', 'recordings'));
     }
 
+    public function edit($id)
+    {
+        $game = NhlGame::findOrFail($id);
+        
+        // Get unique teams for dropdown
+        $teams = NhlGame::select('away_team as team')
+            ->union(NhlGame::select('home_team as team'))
+            ->distinct()
+            ->orderBy('team')
+            ->pluck('team')
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('games.edit', compact('game', 'teams'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $game = NhlGame::findOrFail($id);
+
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'time' => 'nullable|date_format:H:i',
+            'away_team' => 'required|string|max:255',
+            'away_goals' => 'required|integer|min:0',
+            'home_team' => 'required|string|max:255',
+            'home_goals' => 'required|integer|min:0',
+            'result' => 'required|string|max:255',
+            'attendance' => 'nullable|integer|min:0',
+            'length' => 'nullable|integer|min:0',
+            'type' => 'required|in:Regular Season,Playoff',
+            'season' => 'nullable|string|max:255',
+        ]);
+
+        // Convert empty time string to null
+        if (empty($validated['time'])) {
+            $validated['time'] = null;
+        }
+
+        $game->update($validated);
+
+        return redirect()->route('games.show', $game->id)
+            ->with('success', 'Game updated successfully!');
+    }
+
     public function dashboard()
     {
         $totalGames = NhlGame::count();

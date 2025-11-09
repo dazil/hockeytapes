@@ -7,6 +7,8 @@ use App\Http\Controllers\SettingsController;
 
 Route::get('/games', [GameController::class, 'index'])->name('games.index');
 Route::get('/games/{id}', [GameController::class, 'show'])->name('games.show');
+Route::get('/games/{id}/edit', [GameController::class, 'edit'])->name('games.edit');
+Route::put('/games/{id}', [GameController::class, 'update'])->name('games.update');
 Route::get('/recordings', [RecordingController::class, 'index'])->name('recordings.index');
 Route::get('/recordings/import', [RecordingController::class, 'showImport'])->name('recordings.import');
 Route::post('/recordings/import/preview', [RecordingController::class, 'previewImport'])->name('recordings.import.preview');

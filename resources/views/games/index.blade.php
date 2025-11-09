@@ -138,26 +138,43 @@
             <div class="card game-card h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="badge bg-{{ $game->type == 'Playoff' ? 'danger' : 'primary' }} team-badge">
+                        <a href="{{ route('games.index', ['type' => $game->type]) }}" class="badge bg-{{ $game->type == 'Playoff' ? 'danger' : 'primary' }} team-badge text-decoration-none">
                             {{ $game->type }}
-                        </span>
-                        <small class="text-muted">{{ $game->date->format('M d, Y') }}</small>
+                        </a>
+                        <a href="{{ route('games.index', ['date_from' => $game->date->format('Y-m-d'), 'date_to' => $game->date->format('Y-m-d')]) }}" class="text-muted text-decoration-none small">
+                            {{ $game->date->format('M d, Y') }}
+                        </a>
                     </div>
                     <h6 class="card-title mb-3">
-                        <span class="badge bg-secondary">{{ $game->away_team }}</span>
+                        <a href="{{ route('games.index', ['teams' => [$game->away_team]]) }}" class="badge {{ $game->away_goals > $game->home_goals ? 'bg-success' : 'bg-secondary' }} text-decoration-none">
+                            {{ $game->away_team }}
+                            @if($game->away_goals > $game->home_goals)
+                                <i class="bi bi-trophy-fill ms-1" style="font-size: 0.7em;"></i>
+                            @endif
+                        </a>
                         <i class="bi bi-arrow-right mx-2"></i>
-                        <span class="badge bg-secondary">{{ $game->home_team }}</span>
+                        <a href="{{ route('games.index', ['teams' => [$game->home_team]]) }}" class="badge {{ $game->home_goals > $game->away_goals ? 'bg-success' : 'bg-secondary' }} text-decoration-none">
+                            {{ $game->home_team }}
+                            @if($game->home_goals > $game->away_goals)
+                                <i class="bi bi-trophy-fill ms-1" style="font-size: 0.7em;"></i>
+                            @endif
+                        </a>
                     </h6>
                     <div class="mb-2">
-                        <strong>{{ $game->away_goals }}</strong> - <strong>{{ $game->home_goals }}</strong>
+                        <strong class="{{ $game->away_goals > $game->home_goals ? 'text-success' : '' }}">{{ $game->away_goals }}</strong> - 
+                        <strong class="{{ $game->home_goals > $game->away_goals ? 'text-success' : '' }}">{{ $game->home_goals }}</strong>
                         @if($game->result != 'Full Time')
                             <span class="badge bg-warning text-dark ms-2">{{ $game->result }}</span>
                         @endif
                     </div>
                     <div class="text-muted small mb-2">
-                        Season: {{ $game->season }}
-                        @if($game->attendance)
-                            | Attendance: {{ number_format($game->attendance) }}
+                        Season: 
+                        @if($game->season)
+                            <a href="{{ route('games.index', ['season' => $game->season]) }}" class="text-decoration-none">
+                                {{ $game->season }}
+                            </a>
+                        @else
+                            <span class="text-muted">N/A</span>
                         @endif
                     </div>
                     <a href="{{ route('games.show', $game->id) }}" class="btn btn-sm btn-outline-primary">
@@ -190,7 +207,6 @@
                                 <th>Score</th>
                                 <th>Home Team</th>
                                 <th>Season</th>
-                                <th>Attendance</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -198,31 +214,45 @@
                             @forelse($games as $game)
                                 <tr>
                                     <td>
-                                        <small class="text-muted">{{ $game->date->format('M d, Y') }}</small>
+                                        <a href="{{ route('games.index', ['date_from' => $game->date->format('Y-m-d'), 'date_to' => $game->date->format('Y-m-d')]) }}" class="text-muted text-decoration-none small">
+                                            {{ $game->date->format('M d, Y') }}
+                                        </a>
                                     </td>
                                     <td>
-                                        <span class="badge bg-{{ $game->type == 'Playoff' ? 'danger' : 'primary' }}">
+                                        <a href="{{ route('games.index', ['type' => $game->type]) }}" class="badge bg-{{ $game->type == 'Playoff' ? 'danger' : 'primary' }} text-decoration-none">
                                             {{ $game->type }}
-                                        </span>
+                                        </a>
                                     </td>
                                     <td>
-                                        <span class="badge bg-secondary">{{ $game->away_team }}</span>
+                                        <a href="{{ route('games.index', ['teams' => [$game->away_team]]) }}" class="badge {{ $game->away_goals > $game->home_goals ? 'bg-success' : 'bg-secondary' }} text-decoration-none">
+                                            {{ $game->away_team }}
+                                            @if($game->away_goals > $game->home_goals)
+                                                <i class="bi bi-trophy-fill ms-1" style="font-size: 0.7em;"></i>
+                                            @endif
+                                        </a>
                                     </td>
                                     <td>
-                                        <strong>{{ $game->away_goals }}</strong> - <strong>{{ $game->home_goals }}</strong>
+                                        <strong class="{{ $game->away_goals > $game->home_goals ? 'text-success' : '' }}">{{ $game->away_goals }}</strong> - 
+                                        <strong class="{{ $game->home_goals > $game->away_goals ? 'text-success' : '' }}">{{ $game->home_goals }}</strong>
                                         @if($game->result != 'Full Time')
                                             <span class="badge bg-warning text-dark ms-2">{{ $game->result }}</span>
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge bg-secondary">{{ $game->home_team }}</span>
+                                        <a href="{{ route('games.index', ['teams' => [$game->home_team]]) }}" class="badge {{ $game->home_goals > $game->away_goals ? 'bg-success' : 'bg-secondary' }} text-decoration-none">
+                                            {{ $game->home_team }}
+                                            @if($game->home_goals > $game->away_goals)
+                                                <i class="bi bi-trophy-fill ms-1" style="font-size: 0.7em;"></i>
+                                            @endif
+                                        </a>
                                     </td>
-                                    <td>{{ $game->season }}</td>
                                     <td>
-                                        @if($game->attendance)
-                                            {{ number_format($game->attendance) }}
+                                        @if($game->season)
+                                            <a href="{{ route('games.index', ['season' => $game->season]) }}" class="text-decoration-none">
+                                                {{ $game->season }}
+                                            </a>
                                         @else
-                                            <span class="text-muted">-</span>
+                                            <span class="text-muted">N/A</span>
                                         @endif
                                     </td>
                                     <td>
@@ -233,7 +263,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center py-4">
+                                    <td colspan="7" class="text-center py-4">
                                         <div class="alert alert-info mb-0">
                                             <i class="bi bi-info-circle"></i> No games found matching your criteria.
                                         </div>
@@ -508,5 +538,22 @@
     updateTeamCount();
 })();
 </script>
+<style>
+    /* Clickable filter links styling */
+    a.text-decoration-none:hover {
+        text-decoration: underline !important;
+    }
+    a.badge:hover {
+        opacity: 0.85;
+        transform: scale(1.05);
+        transition: all 0.2s;
+    }
+    .game-card a.badge:hover {
+        cursor: pointer;
+    }
+    table a.badge:hover {
+        cursor: pointer;
+    }
+</style>
 @endsection
 
