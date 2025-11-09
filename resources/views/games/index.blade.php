@@ -141,12 +141,20 @@
                         <span class="badge bg-{{ $game->type == 'Playoff' ? 'danger' : 'primary' }} team-badge">
                             {{ $game->type }}
                         </span>
-                        <small class="text-muted">{{ $game->date->format('M d, Y') }}</small>
+                        <small class="text-muted">
+                            <a href="{{ route('games.index', array_merge(request()->except(['page']), ['date_from' => $game->date->format('Y-m-d'), 'date_to' => $game->date->format('Y-m-d'), 'view' => request('view', 'card')])) }}" class="text-decoration-none">
+                                {{ $game->date->format('M d, Y') }}
+                            </a>
+                        </small>
                     </div>
                     <h6 class="card-title mb-3">
-                        <span class="badge bg-secondary">{{ $game->away_team }}</span>
+                        <a href="{{ route('games.index', array_merge(request()->except(['page', 'teams']), ['teams' => [$game->away_team], 'view' => request('view', 'card')])) }}" class="text-decoration-none">
+                            <span class="badge bg-secondary">{{ $game->away_team }}</span>
+                        </a>
                         <i class="bi bi-arrow-right mx-2"></i>
-                        <span class="badge bg-secondary">{{ $game->home_team }}</span>
+                        <a href="{{ route('games.index', array_merge(request()->except(['page', 'teams']), ['teams' => [$game->home_team], 'view' => request('view', 'card')])) }}" class="text-decoration-none">
+                            <span class="badge bg-secondary">{{ $game->home_team }}</span>
+                        </a>
                     </h6>
                     <div class="mb-2">
                         <strong>{{ $game->away_goals }}</strong> - <strong>{{ $game->home_goals }}</strong>
@@ -198,7 +206,11 @@
                             @forelse($games as $game)
                                 <tr>
                                     <td>
-                                        <small class="text-muted">{{ $game->date->format('M d, Y') }}</small>
+                                        <small class="text-muted">
+                                            <a href="{{ route('games.index', array_merge(request()->except(['page']), ['date_from' => $game->date->format('Y-m-d'), 'date_to' => $game->date->format('Y-m-d'), 'view' => request('view', 'list')])) }}" class="text-decoration-none">
+                                                {{ $game->date->format('M d, Y') }}
+                                            </a>
+                                        </small>
                                     </td>
                                     <td>
                                         <span class="badge bg-{{ $game->type == 'Playoff' ? 'danger' : 'primary' }}">
@@ -206,7 +218,9 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="badge bg-secondary">{{ $game->away_team }}</span>
+                                        <a href="{{ route('games.index', array_merge(request()->except(['page', 'teams']), ['teams' => [$game->away_team], 'view' => request('view', 'list')])) }}" class="text-decoration-none">
+                                            <span class="badge bg-secondary">{{ $game->away_team }}</span>
+                                        </a>
                                     </td>
                                     <td>
                                         <strong>{{ $game->away_goals }}</strong> - <strong>{{ $game->home_goals }}</strong>
@@ -215,7 +229,9 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="badge bg-secondary">{{ $game->home_team }}</span>
+                                        <a href="{{ route('games.index', array_merge(request()->except(['page', 'teams']), ['teams' => [$game->home_team], 'view' => request('view', 'list')])) }}" class="text-decoration-none">
+                                            <span class="badge bg-secondary">{{ $game->home_team }}</span>
+                                        </a>
                                     </td>
                                     <td>{{ $game->season }}</td>
                                     <td>
@@ -253,6 +269,28 @@
         {{ $games->links() }}
     </div>
 </div>
+@endsection
+
+@section('styles')
+<style>
+    /* Hover effects for filter links */
+    #card-view a.text-decoration-none:hover,
+    #list-view a.text-decoration-none:hover {
+        opacity: 0.8;
+    }
+    
+    #card-view a.text-decoration-none:hover .badge,
+    #list-view a.text-decoration-none:hover .badge {
+        opacity: 0.9;
+        transform: scale(1.05);
+        transition: all 0.2s ease;
+    }
+    
+    #card-view a.text-decoration-none:hover small,
+    #list-view a.text-decoration-none:hover small {
+        text-decoration: underline;
+    }
+</style>
 @endsection
 
 @section('scripts')

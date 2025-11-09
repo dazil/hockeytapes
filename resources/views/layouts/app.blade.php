@@ -100,6 +100,7 @@
             color: #000 !important;
         }
     </style>
+    @yield('styles')
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
