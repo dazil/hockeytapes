@@ -1,0 +1,38 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hockeytapes_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/apache/000-default.conf:/etc/apache2/sites-available/000-default.conf
+    depends_on:
+      - db
+    networks:
+      - hockeytapes_network
+
+  db:
+    image: mysql:8.0
+    container_name: hockeytapes_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: hockeytapes
+      MYSQL_USER: hockeytapes
+      MYSQL_PASSWORD: hockeytapes
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - hockeytapes_network
+
+networks:
+  hockeytapes_network:
+    driver: bridge
+
+volumes:
+  db_data:
+
